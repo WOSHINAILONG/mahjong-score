@@ -1,0 +1,87 @@
+```html
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>四人点数结算</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    input { width: 80px; margin: 5px; }
+    button { margin: 10px 0; }
+    table { border-collapse: collapse; margin-top: 15px; }
+    td, th { border: 1px solid #ccc; padding: 8px 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <h2>四人点数结算</h2>
+  <div>
+    <label>玩家1: <input type="number" id="p1"></label>
+    <label>玩家2: <input type="number" id="p2"></label>
+    <label>玩家3: <input type="number" id="p3"></label>
+    <label>玩家4: <input type="number" id="p4"></label>
+  </div>
+  <button onclick="calculate()">计算</button>
+  <div id="result"></div>
+
+  <script>
+    function calculate() {
+      const points = [
+        { id: 1, score: parseInt(document.getElementById('p1').value) || 0 },
+        { id: 2, score: parseInt(document.getElementById('p2').value) || 0 },
+        { id: 3, score: parseInt(document.getElementById('p3').value) || 0 },
+        { id: 4, score: parseInt(document.getElementById('p4').value) || 0 },
+      ];
+
+      // 校验总和是否为1000
+      const total = points.reduce((a, b) => a + b.score, 0);
+      if (total !== 1000) {
+        document.getElementById('result').innerHTML = `<p style="color:red">点数总和必须为1000，目前为 ${total}</p>`;
+        return;
+      }
+
+      // 顺位点表
+      const rankPoints = [50, 10, -10, -30];
+
+      // 按得点排序
+      points.sort((a, b) => b.score - a.score);
+
+      // 分配顺位点，处理同分
+      let rankIdx = 0;
+      while (rankIdx < points.length) {
+        let tieGroup = [points[rankIdx]];
+        let j = rankIdx + 1;
+        while (j < points.length && points[j].score === points[rankIdx].score) {
+          tieGroup.push(points[j]);
+          j++;
+        }
+        // 平分顺位点
+        let sumRankPts = 0;
+        for (let k = rankIdx; k < j; k++) {
+          sumRankPts += rankPoints[k];
+        }
+        let avgRankPts = sumRankPts / tieGroup.length;
+        tieGroup.forEach(p => p.rankPoint = avgRankPts);
+        rankIdx = j;
+      }
+
+      // 按原始id排序回去
+      points.sort((a, b) => a.id - b.id);
+
+      // 计算最终点数
+      points.forEach(p => {
+        p.final = (p.score - 300) / 10 + p.rankPoint;
+      });
+
+      // 显示结果
+      let html = `<table>
+        <tr><th>玩家</th><th>得点</th><th>顺位点</th><th>最终点数</th></tr>`;
+      points.forEach(p => {
+        html += `<tr><td>玩家${p.id}</td><td>${p.score}</td><td>${p.rankPoint}</td><td>${p.final.toFixed(1)}</td></tr>`;
+      });
+      html += `</table>`;
+      document.getElementById('result').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
+```
